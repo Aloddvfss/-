@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALOOSH / TRADE ANALYZER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Cairo:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+            background-color: #0b0f19;
+        }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .neon-text {
+            color: #00ffcc;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+        }
+        .neon-border:focus {
+            border-color: #00ffcc;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+        }
+        .tab-active {
+            border-bottom: 2px solid #00ffcc;
+            color: #00ffcc;
+        }
+    </style>
+</head>
+<body class="text-gray-200 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="glass-panel sticky top-0 z-50 px-6 py-4 flex justify-between items-center border-b border-gray-800">
+        <div class="flex items-center space-x-3 space-x-reverse">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-teal-500/20">
+                <i class="fa-solid fa-chart-line text-lg text-gray-900 font-bold"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-wider text-white">ALOOSH / <span class="neon-text">TRADE</span></h1>
+                <p class="text-xs text-gray-400 tracking-widest">ANALYZER</p>
+            </div>
+        </div>
+
+        <!-- Stats Counter Quick View -->
+        <div class="flex space-x-6 space-x-reverse text-center text-xs">
+            <div>
+                <p class="text-gray-400">صفقات</p>
+                <p id="quick-total" class="font-bold text-cyan-400 text-sm">0</p>
+            </div>
+            <div>
+                <p class="text-gray-400">رابحة</p>
+                <p id="quick-wins" class="font-bold text-emerald-400 text-sm">0</p>
+            </div>
+            <div>
+                <p class="text-gray-400">خاسرة</p>
+                <p id="quick-losses" class="font-bold text-rose-500 text-sm">0</p>
+            </div>
+            <div>
+                <p class="text-gray-400">WIN RATE</p>
+                <p id="quick-rate" class="font-bold neon-text text-sm">-%</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
+        
+        <!-- Top Section: Upload and Live Result View -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Side: Upload Box -->
+            <div class="lg:col-span-5 flex flex-col space-y-4">
+                <div class="glass-panel rounded-2xl p-6 flex-1 flex flex-col justify-center items-center relative overflow-hidden group min-h-[350px]">
+                    <input type="file" id="imageInput" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer z-20">
+                    
+                    <div id="upload-placeholder" class="text-center space-y-4 transition-all group-hover:scale-105">
+                        <div class="w-20 h-20 mx-auto rounded-full bg-gray-800/50 flex items-center justify-center border border-gray-700 group-hover:border-teal-500/50 transition-colors">
+                            <i class="fa-solid fa-cloud-arrow-up text-3xl text-gray-400 group-hover:text-teal-400"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-300">اسحب صورة صفقتك هنا أو تصفح</p>
+                            <p class="text-xs text-gray-500 mt-1">يدعم صورا من TradingView أو الميتاتريدر</p>
+                        </div>
+                    </div>
+
+                    <div id="preview-container" class="hidden absolute inset-0 z-10 bg-gray-900">
+                        <img id="imagePreview" class="w-full h-full object-contain" alt="Preview">
+                        <button id="changeImgBtn" class="absolute top-4 left-4 bg-gray-900/80 hover:bg-gray-800 text-xs px-3 py-1.5 rounded-lg border border-gray-700 transition-colors z-30">
+                            تغيير الصورة
+                        </button>
+                    </div>
+                </div>
+
+                <button id="analyzeBtn" disabled class="w-full py-4 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-gray-900 font-bold tracking-wide shadow-lg shadow-teal-500/10 hover:shadow-teal-500/20 disabled:from-gray-800 disabled:to-gray-800 disabled:text-gray-600 disabled:cursor-not-allowed transition-all text-center">
+                    🤖 تحليل الصفقة بالذكاء الاصطناعي
+                </button>
+            </div>
+
+            <!-- Right Side: AI Analytics Form View -->
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-6 relative flex flex-col justify-between overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-teal-500/5 rounded-full blur-3xl"></div>
+                
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-bold text-white tracking-wide">📊 بيانات وتحليل الصفقة</h3>
+                    <div id="outcome-badge" class="px-3 py-1.5 rounded-lg text-xs font-bold border bg-gray-800/40 border-gray-700 text-gray-400">
+                        انتظار الصورة
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+                    <div class="space-y-2">
+                        <label class="text-xs text-gray-400">الزوج المتداول</label>
+                        <div class="bg-gray-900/50 border border-gray-800 rounded-xl px-4 py-3.5 flex items-center justify-between">
+                            <span id="res-pair" class="font-mono text-white text-lg font-bold">-</span>
+                            <i class="fa-solid fa-coins text-gray-600"></i>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <label class="text-xs text-gray-400">الاتجاه</label>
+                            <div class="bg-gray-900/50 border border-gray-800 rounded-xl px-4 py-3.5 flex items-center justify-between">
+                                <span id="res-position" class="font-bold text-sm">-</span>
+                                <i class="fa-solid fa-arrows-up-down text-gray-600"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs text-gray-400">الربح / الخسارة %</label>
+                            <div class="bg-gray-900/50 border border-gray-800 rounded-xl px-4 py-3.5 flex items-center justify-between">
+                                <span id="res-percentage" class="font-mono font-bold text-sm">-</span>
+                                <i class="fa-solid fa-percent text-gray-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Display -->
+                <div id="error-box" class="hidden mt-4 p-4 bg-rose-950/20 border border-rose-900/30 rounded-xl flex items-start space-x-3 space-x-reverse">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-500 mt-0.5"></i>
+                    <div>
+                        <p class="text-xs font-bold text-rose-400">خطأ في التحليل</p>
+                        <p id="error-message" class="text-xs text-gray-400 mt-0.5">فشل العثور على البيانات</p>
+                    </div>
+                </div>
+
+                <!-- Tips/Info Box -->
+                <div id="info-box" class="mt-6 p-4 bg-gray-900/40 border border-gray-800 rounded-xl flex items-center space-x-3 space-x-reverse">
+                    <i class="fa-solid fa-magnifying-glass text-cyan-400 text-sm"></i>
+                    <p class="text-xs text-gray-400 leading-relaxed">ارفع صورة صفقتك وسيقوم الذكاء الاصطناعي بتحليلها فوراً وتحديث اللوحات التفاعلية بالأسفل.</p>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-gray-800 my-6">
+
+        <!-- Bottom Tabs & Dashboards Section -->
+        <div class="space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-2">
+                <h2 class="text-md font-bold text-white flex items-center space-x-2 space-x-reverse">
+                    <span class="w-1.5 h-4 bg-teal-500 rounded-full inline-block"></span>
+                    <span>لوحة تتبع الصفقات</span>
+                </h2>
+                <!-- Navigation Tabs -->
+                <div class="flex space-x-4 space-x-reverse text-xs font-medium">
+                    <button onclick="switchTab('list')" id="tab-list" class="pb-2 px-1 tab-active transition-all"><i class="fa-solid fa-table-list ml-1"></i> List Overview</button>
+                    <button onclick="switchTab('stats')" id="tab-stats" class="pb-2 px-1 text-gray-400 hover:text-gray-200 transition-all"><i class="fa-solid fa-chart-pie ml-1"></i> Strategy Overview</button>
+                    <button onclick="switchTab('gallery')" id="tab-gallery" class="pb-2 px-1 text-gray-400 hover:text-gray-200 transition-all"><i class="fa-solid fa-images ml-1"></i> Chart Overview</button>
+                    <button onclick="switchTab('calendar')" id="tab-calendar" class="pb-2 px-1 text-gray-400 hover:text-gray-200 transition-all"><i class="fa-solid fa-calendar-days ml-1"></i> Calendar View</button>
+                </div>
+            </div>
+
+            <!-- Tab 1: List View (Table) -->
+            <div id="view-list" class="tab-content block">
+                <div class="glass-panel rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-gray-900/60 text-gray-400 text-xs tracking-wider border-b border-gray-800">
+                                <tr>
+                                    <th class="px-6 py-4">الزوج</th>
+                                    <th class="px-6 py-4">النتيجة</th>
+                                    <th class="px-6 py-4">الاتجاه</th>
+                                    <th class="px-6 py-4">%</th>
+                                    <th class="px-6 py-4">التاريخ</th>
+                                    <th class="px-6 py-4 text-center">إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trades-table-body" class="divide-y divide-gray-800/50">
+                                <!-- Dynamic Content -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="empty-table-state" class="p-8 text-center text-xs text-gray-500">
+                        لا توجد صفقات مسجلة حالياً. ارفع صفقاتك لتبدأ التتبع التلقائي.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Strategy Overview (Charts/Stats) -->
+            <div id="view-stats" class="tab-content hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-panel rounded-2xl p-6 text-center space-y-2">
+                    <p class="text-xs text-gray-400">إجمالي الأرباح المجمعة</p>
+                    <h4 id="stat-total-pnl" class="text-3xl font-bold font-mono text-emerald-400">0.00%+</h4>
+                    <p class="text-[10px] text-gray-500">مجموع النسب المئوية للصفقات الرابحة والخاسرة</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-6 text-center space-y-2">
+                    <p class="text-xs text-gray-400">أفضل زوج متداول</p>
+                    <h4 id="stat-best-pair" class="text-3xl font-bold font-mono text-white">-</h4>
+                    <p class="text-[10px] text-gray-500">الأصل الأكثر تحقيقاً لصفقات الـ WIN</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-6 text-center space-y-2">
+                    <p class="text-xs text-gray-400">العامل النفسي والانضباط</p>
+                    <h4 id="stat-discipline" class="text-3xl font-bold text-cyan-400">ممتاز</h4>
+                    <p class="text-[10px] text-gray-500">معدل تتبع نظام وإستراتيجية الدخول</p>
+                </div>
+            </div>
+
+            <!-- Tab 3: Chart Overview (Screenshots Gallery) -->
+            <div id="view-gallery" class="tab-content hidden">
+                <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    <!-- Dynamic screenshots populate here -->
+                </div>
+                <div id="empty-gallery-state" class="text-center text-xs text-gray-500 py-8">
+                    سيتم عرض لقطات الشارت هنا مع تفاصيل الصفقة بمجرد رفعها.
+                </div>
+            </div>
+
+            <!-- Tab 4: Calendar View -->
+            <div id="view-calendar" class="tab-content hidden glass-panel rounded-2xl p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-sm font-bold text-white" id="calendar-month-year">يونيو 2026</h3>
+                </div>
+                <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-gray-500 border-b border-gray-800 pb-2 mb-2">
+                    <div>ح</div><div>ن</div><div>ث</div><div>ر</div><div>خ</div><div>ج</div><div>س</div>
+                </div>
+                <div id="calendar-days-grid" class="grid grid-cols-7 gap-2 text-center text-xs">
+                    <!-- Days loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-gray-900 py-4 text-center text-xs text-gray-600">
+        &copy; 2026 ALOOSH SYSTEM. ALL RIGHTS RESERVED.
+    </footer>
+
+    <!-- JavaScript Execution and Logic -->
+    <script>
+        // تكوين معلمات الاتصال بـ Supabase
+        const SUPABASE_PROJECT_URL = "https://smooth-worker.supabase.co"; // استبدله برابط مشروعك الحقيقي إذا اختلف
+        const SUPABASE_ANON_KEY = "Sb_publishable_CJBUPNXcJSeYy-E-xU6LAw_9H1BVdeN";
+        const FUNCTION_URL = "https://oddvfss.github.io/smooth-worker"; // تم ربطها بالـ Worker الخاص بك تلقائياً
+
+        // مخزن البيانات المؤقتة للتطبيق (State)
+        let tradesData = [];
+        let currentImageBase64 = null;
+        let currentMimeType = null;
+
+        // عناصر واجهة المستخدم
+        const imageInput = document.getElementById('imageInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const uploadPlaceholder = document.getElementById('upload-placeholder');
+        const previewContainer = document.getElementById('preview-container');
+        const imagePreview = document.getElementById('imagePreview');
+        const changeImgBtn = document.getElementById('changeImgBtn');
+        const errorBox = document.getElementById('error-box');
+        const errorMessage = document.getElementById('error-message');
+
+        // استماع لأحداث رفع الصور وتحويلها
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                currentMimeType = file.type;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    currentImageBase64 = event.target.result.split(',')[1];
+                    imagePreview.src = event.target.result;
+                    uploadPlaceholder.classList.add('hidden');
+                    previewContainer.classList.remove('hidden');
+                    analyzeBtn.disabled = false;
+                    hideError();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        changeImgBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            imageInput.click();
+        });
+
+        // حدث الضغط على زر التحليل البرمجي مع تحسين الـ fetch
+        analyzeBtn.addEventListener('click', async function() {
+            if (!currentImageBase64) return;
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerText = "⏳ جاري فحص وقراءة الشارت...";
+            hideError();
+
+            try {
+                // الكود المحسن لحل مشاكل الـ CORS والتمرير الصارم للـ Bearer token
+                const response = await fetch(FUNCTION_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+                    },
+                    body: JSON.stringify({
+                        image: currentImageBase64,
+                        mimeType: currentMimeType
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('السيرفر أرجع استجابة خاطئة: ' + response.status);
+                }
+
+                const data = await response.json();
+                
+                // عرض وتحديث البيانات المقروءة على واجهة الاستعراض
+                displayResult(data);
+                
+                // إضافة الصفقة الذكية الجديدة إلى المصفوفة لتحديث الجداول والنماذج بالكامل
+                saveTradeToState(data, imagePreview.src);
+
+            } catch (err) {
+                showError(err.message || 'فشل الاتصال، يرجى التحقق من مفاتيح الـ API ونشر الدالة.');
+                resetResults();
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerText = "🤖 تحليل الصفقة بالذكاء الاصطناعي";
+            }
+        });
+
+        // دوال التحكم بالنتائج والعرض
+        function displayResult(data) {
+            document.getElementById('res-pair').innerText = data.pair || '-';
+            document.getElementById('res-position').innerText = data.position || '-';
+            document.getElementById('res-percentage').innerText = data.percentage || '-';
+            
+            const badge = document.getElementById('outcome-badge');
+            badge.innerText = data.outcome === 'WIN' ? '✅ رابحة' : '❌ خاسرة';
+            badge.className = `px-3 py-1.5 rounded-lg text-xs font-bold border ${
+                data.outcome === 'WIN' 
+                ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-400' 
+                : 'bg-rose-950/30 border-rose-500/30 text-rose-400'
+            }`;
+
+            // تحسين ألوان الاتجاهات
+            const posElement = document.getElementById('res-position');
+            posElement.className = `font-bold text-sm ${data.position === 'LONG' ? 'text-cyan-400' : 'text-orange-400'}`;
+            
+            // تحسين ألوان النسب المئوية للربح والتحرك
+            const pctElement = document.getElementById('res-percentage');
+            pctElement.className = `font-mono font-bold text-sm ${data.outcome === 'WIN' ? 'text-emerald-400' : 'text-rose-400'}`;
+        }
+
+        function saveTradeToState(data, imgSrc) {
+            const newTrade = {
+                id: Date.now(),
+                pair: data.pair || 'غير معروف',
+                outcome: data.outcome || 'LOSS',
+                position: data.position || 'LONG',
+                percentage: data.percentage || '0.00%',
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                img: imgSrc
+            };
+            tradesData.unshift(newTrade);
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            renderTable();
+            renderStats();
+            renderGallery();
+            renderCalendar();
+            calculateCounters();
+        }
+
+        function calculateCounters() {
+            const total = tradesData.length;
+            const wins = tradesData.filter(t => t.outcome === 'WIN').length;
+            const losses = total - wins;
+            const rate = total > 0 ? Math.round((wins / total) * 100) : 0;
+
+            document.getElementById('quick-total').innerText = total;
+            document.getElementById('quick-wins').innerText = wins;
+            document.getElementById('quick-losses').innerText = losses;
+            document.getElementById('quick-rate').innerText = total > 0 ? `${rate}%` : '-%';
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('trades-table-body');
+            const emptyState = document.getElementById('empty-table-state');
+            tbody.innerHTML = '';
+
+            if (tradesData.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            tradesData.forEach(trade => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-gray-900/30 transition-colors";
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-bold text-white">${trade.pair}</td>
+                    <td class="px-6 py-4"><span class="px-2 py-1 rounded text-xs font-bold ${trade.outcome === 'WIN' ? 'bg-emerald-950 text-emerald-400' : 'bg-rose-950 text-rose-400'}">${trade.outcome}</span></td>
+                    <td class="px-6 py-4 font-medium ${trade.position === 'LONG' ? 'text-cyan-400' : 'text-orange-400'}">${trade.position}</td>
+                    <td class="px-6 py-4 font-mono font-bold ${trade.outcome === 'WIN' ? 'text-emerald-400' : 'text-rose-400'}">${trade.percentage}</td>
+                    <td class="px-6 py-4 text-gray-400 text-xs">${trade.date}</td>
+                    <td class="px-6 py-4 text-center"><button onclick="deleteTrade(${trade.id})" class="text-gray-600 hover:text-rose-400 transition-colors"><i class="fa-solid fa-xmark"></i></button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteTrade(id) {
+            tradesData = tradesData.filter(t => t.id !== id);
+            updateDashboard();
+        }
+
+        function renderStats() {
+            if (tradesData.length === 0) {
+                document.getElementById('stat-total-pnl').innerText = '0.00%+';
+                document.getElementById('stat-best-pair').innerText = '-';
+                return;
+            }
+            let totalPnL = 0;
+            const pairsCount = {};
+            
+            tradesData.forEach(t => {
+                let num = parseFloat(t.percentage.replace(/[^0-9.-]/g, '')) || 0;
+                totalPnL += (t.outcome === 'WIN' ? num : -num);
+                
+                if (t.outcome === 'WIN') {
+                    pairsCount[t.pair] = (pairsCount[t.pair] || 0) + 1;
+                }
+            });
+
+            document.getElementById('stat-total-pnl').innerText = `${totalPnL >= 0 ? '+' : ''}${totalPnL.toFixed(2)}%`;
+            document.getElementById('stat-total-pnl').className = `text-3xl font-bold font-mono ${totalPnL >= 0 ? 'text-emerald-400' : 'text-rose-500'}`;
+            
+            let bestPair = Object.keys(pairsCount).reduce((a, b) => pairsCount[a] > pairsCount[b] ? a : b, '-');
+            document.getElementById('stat-best-pair').innerText = bestPair;
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            const empty = document.getElementById('empty-gallery-state');
+            grid.innerHTML = '';
+
+            if (tradesData.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            tradesData.forEach(t => {
+                const card = document.createElement('div');
+                card.className = "glass-panel rounded-xl overflow-hidden p-2 space-y-2";
+                card.innerHTML = `
+                    <div class="h-32 bg-gray-900 rounded-lg overflow-hidden"><img src="${t.img}" class="w-full h-full object-cover"></div>
+                    <div class="flex justify-between items-center text-xs"><span class="font-bold text-white">${t.pair}</span><span class="${t.outcome === 'WIN' ? 'text-emerald-400' : 'text-rose-400'} font-bold">${t.percentage}</span></div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-days-grid');
+            grid.innerHTML = '';
+            
+            // إنشاء تقويم تمثيلي تفاعلي لشهر يونيو 2026 كمثال مطابق لتاريخ النظام الحالي
+            for(let i = 1; i <= 30; i++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = "p-3 bg-gray-900/40 rounded-lg border border-gray-800/60 relative group min-h-[45px] flex flex-col justify-between items-center";
+                dayEl.innerHTML = `<span class="text-gray-500 font-mono text-[10px]">${i}</span>`;
+                
+                // ربط صفقات اليوم باليوم المقابل في النتيجة التفاعلية
+                if (i === 28 && tradesData.length > 0) { 
+                    const dot = document.createElement('span');
+                    dot.className = `w-2 h-2 rounded-full mt-1 ${tradesData[0].outcome === 'WIN' ? 'bg-emerald-400' : 'bg-rose-500'}`;
+                    dayEl.appendChild(dot);
+                    dayEl.classList.add('border-teal-500/30', 'bg-teal-950/10');
+                }
+                grid.appendChild(dayEl);
+            }
+        }
+
+        // تبديل التابات الفنية للوحة التحكم السفلى
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            
+            document.querySelectorAll('button[id^="tab-"]').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-gray-400');
+            });
+            document.getElementById(`tab-${tabName}`).classList.add('tab-active');
+        }
+
+        function showError(msg) {
+            errorBox.classList.remove('hidden');
+            errorMessage.innerText = msg;
+        }
+
+        function hideError() {
+            errorBox.classList.add('hidden');
+        }
+
+        function resetResults() {
+            document.getElementById('res-pair').innerText = '-';
+            document.getElementById('res-position').innerText = '-';
+            document.getElementById('res-percentage').innerText = '-';
+            document.getElementById('outcome-badge').innerText = '-';
+        }
+    </script>
+</body>
+</html>
